@@ -77,8 +77,12 @@ python A2SB_upsample_api.py -f DEGRADED.wav -o RESTORED.wav -n N_STEPS
 ## Requirements
 
 ```
-numpy, scipy, matplotlib, jsonargparse, librosa, soundfile, torch, torchaudio, einops, pytorch_lightning, rotary_embedding_torch, ssr_eval
+numpy, scipy, jsonargparse[signatures], librosa, soundfile, torch, torchaudio, einops, lightning, rotary_embedding_torch
 ```
+
+Validation and test metrics require `ssr_eval`. Spectrogram plots require
+Matplotlib and MoviePy 1.x for `moviepy.video.io.bindings`. You can skip
+these packages for inference.
 
 
 # Citation

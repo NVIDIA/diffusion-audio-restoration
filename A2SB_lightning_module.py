@@ -15,12 +15,10 @@ import numpy as np
 import json
 from diffusion import Diffusion, compute_gaussian_product_coef, get_multidiffusion_vf, multidiffusion_pad_inputs, multidiffusion_unpad_outputs
 from networks import SinusoidalTemporalEmbedding
-from plotting_utils import plot_spec_to_numpy
 import torchaudio
 import inspect
 from audio_utils import phase_channels_to_R, stft_mag_R_to_wav, phase_R_to_channels
 from audio_transforms.transforms import apply_audio_transforms
-import ssr_eval
 from collections import defaultdict, OrderedDict
 import copy
 import os
@@ -403,6 +401,8 @@ class STFTBridgeModel(LightningModule):
 
     @torch.no_grad()
     def test_step(self, batch, batch_idx, dataloader_idx=0):
+        import ssr_eval
+
         x_0_clean = batch['x_0_clean']
         x_0_corrupted = batch['x_0_corrupted']
         loss_mask = batch['loss_mask']
@@ -432,6 +432,8 @@ class STFTBridgeModel(LightningModule):
 
     @torch.no_grad()
     def validation_step(self, batch, batch_idx, dataloader_idx=0):
+        import ssr_eval
+
         self.vf_model.eval()
         output_dict = {}
 
@@ -491,7 +493,9 @@ class LogValidationInpaintingSTFTCallback(Callback):
         
         val_dataset = trainer.val_dataloaders[0].dataset
         num_to_plot = 0
-        if pl_module.global_rank == 0 and batch_idx == 0:
+        if num_to_plot > 0 and pl_module.global_rank == 0 and batch_idx == 0:
+            from plotting_utils import plot_spec_to_numpy
+
             for i in range(num_to_plot):
                 sample = val_dataset[i]
                 sample_id = "Validation sample " + str(i) + "/"
